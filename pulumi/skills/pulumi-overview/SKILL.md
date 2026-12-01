@@ -177,6 +177,17 @@ npx pulumi refresh      # reconcile state with cloud reality
 
 Always run `preview` before `up`; it shows what will change and costs nothing.
 
+In a new clone, git worktree, or CI checkout, run `npx pulumi install` before the first `preview`. It installs the language dependencies and provider plugins the project needs. If the project imports local packages, build them first. A preview that fails with "the Pulumi SDK has not been installed" or "Cannot find module" means this step was skipped, not that the code is wrong. After you change code, compile it before you preview: `npx tsc --noEmit` for TypeScript, `go build ./...` for Go, `dotnet build` for C#.
+
+Run an untargeted `preview` or `up` by default. Use `--target` only when you need to limit a change, and follow these rules:
+
+- Copy each URN from `npx pulumi stack --show-urns`. Do not build URNs by hand: a child resource's URN includes its parent's type, joined with `$`.
+- Put each URN in single quotes, so the shell does not expand `$`.
+- If the change touches resources outside the list, read what an untargeted `preview` does to them. If it would delete or replace them, ask the user before you add them or use `--target-dependents`.
+- After you change a provider's version or configuration, run one untargeted `up` first. A targeted run fails when a resource outside the target list uses the changed provider.
+
+When a preview or update fails, use skill `pulumi-debug-failed-operation`.
+
 `pulumi destroy` tears down every resource in the stack. The Pulumi docs call it "generally irreversible"; never invoke without explicit user confirmation of the stack name.
 
 ### Stacks and config
@@ -193,7 +204,9 @@ npx pulumi config set --secret dbPassword "..."
 
 Read configuration values from inside the program with the SDK's `Config` object; the exact operation names vary by language, so refer to the per-language examples at https://www.pulumi.com/docs/iac/concepts/config/#code. Use skill `pulumi-best-practices` for `Output<T>` / `apply()` usage and broader secrets hygiene.
 
-A stack only touches resources tracked in its state, so removing a resource from your program causes `pulumi up` to delete it from the cloud. Set `protect: true` on anything you cannot afford to lose.
+When you add a `config.require` call, or a provider that needs config, set the key for every stack of the project in the same change. Check with `npx pulumi config -s <stack>` for each stack. When a program reads another stack's output through a `StackReference`, deploy the stack that exports the output before the stack that reads it. Ask the user before you deploy a stack they did not ask you to deploy.
+
+A stack only touches resources tracked in its state, so removing a resource from your program causes `pulumi up` to delete it from the cloud. Set `protect: true` on anything you cannot afford to lose. A protected resource then blocks any change that would delete or replace it. When you rename it or move it under a new parent, add an alias so it keeps its identity. To delete it, use skill `pulumi-best-practices`.
 
 For the full IaC reference, see https://www.pulumi.com/docs/iac/.
 
