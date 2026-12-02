@@ -45,6 +45,6 @@ pulumi agent automation new --org ORG --name 'NAME' --agent AGENT_NAME \
 
 Retain `id` from the output and read it back with `pulumi agent automation get AUTOMATION_ID --org ORG --output json`. Compare `name`, `task.agentDefinitionId` with the agent's `id`, `task.message.content`, `paused`, and `scheduleCron` or `trigger`.
 
-Read back an automation created with `CreateAgentAutomationV2` with `GetAgentAutomationV2`: `pulumi agent automation get` omits an empty `task.cliIntegrations` list, so a selection of no CLI connections looks the same as all of them.
+Neither `pulumi agent automation get` nor `GetAgentAutomationV2` returns an empty `task.cliIntegrations` list, so a selection of no CLI connections reads back the same as all of them. Report that the selection cannot be verified after creation.
 
 A webhook create prints `trigger.webhookURL` and `trigger.webhookSecret`. The secret is shown only once. Use [Webhook secrets](automation-webhook-secrets.md) and redirect the output to a protected file instead of displaying it.
