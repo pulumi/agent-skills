@@ -1,6 +1,6 @@
 {
   "name": "pulumi",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Entry-point and specialized skills for writing and operating Pulumi infrastructure across projects and Pulumi Cloud",
   "skills": "./skills/",
   "author": {
