@@ -27,7 +27,7 @@ Delivery is in **public preview**. Resource inputs, API routes and behavior can 
 - **Member.** A resource that does work in a stage: `Stacks` (updates existing target stacks), `Job` (runs a shell command), `Artifact` (publishes a value for other pipelines), `Agent` (runs a custom agent).
 - **Source and release.** A source is a repository and branch (`GitHubSource`, `GitLabSource`, `BitbucketSource`, `AzureDevOpsSource`) or another pipeline's stage (`PipelineSource`). A run locks the commit of each source. The sources form the release.
 - **Trigger.** `trigger: true` or `trigger: { paths: [...] }` on a source starts a run on push. A source without `trigger` never starts a run.
-- **Gate.** The `when` rule of a stage: `approval()`, `manual()`, `decision()`, `allOf()`, `anyOf()`.
+- **Gate.** The `when` rule of a stage: `approval()`, `manual()`, `decision()`, `http()`, `allOf()`, `anyOf()`.
 - **Identity.** A pipeline runs as one identity, by default a service principal that Delivery generates at registration. Every stack update and job acts with the access of that identity, not with the access of the person who started the run.
 
 ## Hard rules
@@ -43,7 +43,7 @@ Follow these. Each one prevents a failure that users hit.
 7. Declare every source at the top level of the program, not inside an `apply`.
 8. A stage reads only the outputs of its own members, its sources and its `PipelineSource`s. Never pass a member output from one stage to a member in another stage. For a value from an earlier stage, read it in the target stack's own program with a stack reference, or put the `Job` in the same stage as the member it checks.
 9. Omit `trigger` to disable it. `trigger: false` is an error.
-10. Do not use `http()` rules. The service rejects them at registration.
+10. Give an `http()` rule an `https` URL and a CEL `successExpression`, and keep secrets out of the URL. Put them in `headers` or `body`. Use `interval` and `requestTimeout` as in `references/schema.md`.
 11. Do not set `PULUMI_ACCESS_TOKEN`, `PULUMI_BACKEND_URL` or any `DELIVERY_*` name in `environment`.
 12. Commit and push the pipeline program, its dependency files and the config file of the pipeline stack before the pipeline is registered. A run checks out the program from the repository.
 13. Delivery does not use Deployment settings. Give members cloud credentials through `environment` or an ESC environment that the target stack imports. The identity of the pipeline needs Environment Open on that environment.

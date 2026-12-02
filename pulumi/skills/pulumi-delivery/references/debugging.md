@@ -58,7 +58,7 @@ For a failed `Stacks` member, `currentAttempt.updateId` and `updateVersion` iden
 | "This organization is on the Free plan, where pipelines run as its admin. Remove servicePrincipal from the pipeline." | The Free edition has no pipeline identities | Remove `servicePrincipal`. |
 | "Starting a run of this agent requires holding the agent's role, or permission to manage the organization." | The person who registers cannot run the custom agent of an `Agent` member | A person who holds the role of the agent registers, or the program names another agent. |
 | A secret value in `config` is rejected | `config` takes plain strings | Move the value to `environment` or to the target stack's config or ESC environment. |
-| "the rule kind ... is not one of approval, decision, manual, all, any" | An `http()` rule | Use `manual()`, `approval()` or `decision()`. |
+| "the rule kind ... is not one of approval, decision, http, manual, all, any" | A `kind` that is misspelled or not supported | Build the rule with `approval()`, `decision()`, `http()`, `manual()`, `allOf()` or `anyOf()`. |
 | "Decision gates require the Pro plan or higher." | The edition of the organization has no decision gates | Use `manual()` or `approval()`. |
 | "The approver ... is not a user or a team of this organization." | An `approvers` name is wrong | Use Pulumi user logins or team names of the organization. |
 | A message that says to use `delivery.manual()` or to upgrade for named approvers | The organization has no Approvals feature | Use `manual()`. |
