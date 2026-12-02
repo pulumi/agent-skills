@@ -1,6 +1,6 @@
 ---
 name: pulumi-best-practices
-version: 1.0.0
+version: 1.0.1
 description: Load when the user is writing, reviewing, or debugging Pulumi TypeScript/Python programs; asks about Output<T> or apply() usage; wants to create ComponentResource classes; needs to refactor resources without destroying them (aliases); is setting up secrets or config; or is configuring a pulumi preview/up CI workflow. Also load for questions about resource dependency order, parent/child resource relationships, or pulumi.interpolate.
 ---
 
@@ -381,6 +381,8 @@ aliases: ["urn:pulumi:stack::project::aws:s3/bucket:Bucket::old-name"]
 2. Run `pulumi up` on all stacks
 3. Remove alias after all stacks updated (optional, but keeps code clean)
 
+**Protected resources**: A resource with `protect: true` blocks any preview that would delete or replace it. Before you rename or move a protected resource, add the alias first. To delete one, get the user's confirmation, run `pulumi state unprotect '<urn>'` as its own step, then remove it from the program.
+
 **Reference**: https://www.pulumi.com/docs/iac/concepts/resources/options/aliases/
 
 ---
@@ -492,6 +494,7 @@ When reviewing Pulumi code, verify:
 - [ ] Sensitive values use `config.requireSecret()` or `--secret`
 - [ ] Refactored resources have aliases preserving identity
 - [ ] Deployment process includes preview step
+- [ ] Protected resources that are renamed or moved have aliases
 
 ## Related Skills
 
