@@ -1,8 +1,8 @@
 # Agent commands
 
-Use this path when `pulumi agent --help` succeeds. If it fails, the installed CLI predates the `pulumi agent` commands: use [API contract](cli-contract.md) for every step instead.
+Use this path when the CLI has the `pulumi agent` commands. Otherwise use [API contract](cli-contract.md) for every step.
 
-Confirm the backend and account with `pulumi whoami -v`. Pass `--org ORG` with the verified organization on every command; without it the command uses the default organization. Pass `--output json` when reading values.
+Pass `--org ORG` with the verified organization on every command; without it the command uses the default organization. Pass `--output json` when reading values.
 
 | Command | Purpose |
 | --- | --- |
@@ -29,7 +29,7 @@ The `pulumi agent` commands take role and integration IDs but do not list them. 
 | MCP integrations | `--integration ID`, repeated per integration, or `--no-integrations` |
 | Approval mode | `--approval-mode` with `manual`, `balanced`, or `auto` |
 
-Set the role and the integration selection explicitly. Without `--role`, Pulumi Cloud assigns the organization's default role. With neither `--integration` nor `--no-integrations`, the agent inherits all organization integrations.
+Set the role, the integration selection, and the approval mode explicitly. Without `--role`, Pulumi Cloud chooses the role, or the agent has none and its tasks run with the caller's permissions. With neither `--integration` nor `--no-integrations`, the agent inherits all organization integrations. Without `--approval-mode`, runs are auto-approved.
 
 Write the literal instructions to a file and pass it with `--instructions-file`, so the shell cannot alter the text.
 
@@ -39,13 +39,13 @@ Write the literal instructions to a file and pass it with `--instructions-file`,
 
 ```sh
 pulumi agent new NAME --org ORG \
-    --display-name "DISPLAY NAME" --purpose "PURPOSE" \
+    --display-name 'DISPLAY NAME' --purpose 'PURPOSE' \
     --instructions-file instructions.md \
     --role ROLE_ID --integration INTEGRATION_ID \
     --approval-mode manual --output json
 ```
 
-The command prints the saved agent. Retain `id`, then verify with `pulumi agent get NAME --org ORG --output json` and confirm that `pulumi agent list` includes the agent.
+The command prints the saved agent. Retain `id`, then verify with `pulumi agent get NAME --org ORG --output json`. The command reads the active roster, so a successful `get` confirms membership.
 
 Compare `name`, `displayName`, `purpose`, `customInstructions`, `roleId`, `enabledIntegrations`, and `approvalMode` with the proposal. The JSON output omits unset fields: a missing `enabledIntegrations` means the agent inherits all integrations, and `[]` means none. `pausedAt` appears only when the agent is paused.
 

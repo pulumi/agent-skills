@@ -15,7 +15,7 @@ Confirm the organization, saved agent, per-run instructions, schedule or event, 
 
 Check the agent's `pausedAt` field. A paused agent starts no new runs even when its automation is active. Setting up or resuming an automation must not resume the agent.
 
-Run `pulumi agent automation --help`. If it succeeds, use [Automation commands](references/automation-commands.md). Use the [API contract](references/cli-contract.md) on an older CLI, and for settings the commands cannot express: a CLI connection selection, notification targets, and pause or resume. For webhooks, read [Webhook secrets](references/webhook-secrets.md) before creating the automation.
+Run `pulumi agent automation` with no arguments; do not add `--help`, because an older CLI then prints the root help and exits 0. If the command exits 0, use [Automation commands](references/automation-commands.md). Use the [API contract](references/cli-contract.md) when it fails with `unknown command`, and for settings the commands cannot express: a CLI connection selection, notification targets, webhook signature settings, and pause or resume. For webhooks, read [Webhook secrets](references/webhook-secrets.md) before creating the automation.
 
 ## Pause or resume an existing automation
 

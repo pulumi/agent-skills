@@ -6,7 +6,7 @@ Confirm the organization and saved agent ID. Read the agent and check active ros
 
 Check `pausedAt`. A paused agent starts no new runs even when its automation is active. Report that state without resuming the agent.
 
-Run `pulumi agent automation --help` to choose the command path. If it succeeds, read [Automation commands](automation-commands.md). If it fails, the installed CLI predates those commands: read [API contract](automation-cli-contract.md) and discover the operations needed for setup. If a required API or access is unavailable, keep the agent and save an automation draft explaining the blocker.
+Run `pulumi agent automation` with no arguments to choose the command path. Do not add `--help`: an older CLI then prints the root help and exits 0. If the command exits 0, read [Automation commands](automation-commands.md). If it fails with `unknown command`, the installed CLI predates those commands: read [API contract](automation-cli-contract.md) and discover the operations needed for setup. If a required API or access is unavailable, keep the agent and save an automation draft explaining the blocker.
 
 ## 2. Resolve the rule
 
@@ -25,7 +25,7 @@ For webhooks, read [Webhook secrets](automation-webhook-secrets.md) before prepa
 
 List existing automations, following pagination. If the name is already used, show the existing ID and state and resolve whether the user means that automation or a new one.
 
-Build the `pulumi agent automation new` command from [Automation commands](automation-commands.md). When the request selects CLI connections or sets notification targets, or the CLI predates the command, build the JSON request using the [API contract](automation-cli-contract.md) instead. Include the saved agent, complete task message, selected CLI connections, rule, and notifications. The agent supplies its role, approval mode, and MCP integrations; task-level overrides do not narrow those settings.
+Build the `pulumi agent automation new` command from [Automation commands](automation-commands.md). When the request selects CLI connections, sets notification targets, or sets webhook signature settings, or the CLI predates the command, build the JSON request using the [API contract](automation-cli-contract.md) instead. Include the saved agent, complete task message, selected CLI connections, rule, and notifications. The agent supplies its role, approval mode, and MCP integrations; task-level overrides do not narrow those settings.
 
 On the API path, inspect the dry-run request before submission, except for secret-bearing webhook requests, which use protected handling. The `pulumi agent automation new` command has no dry run. Show a proposal if choices remain unresolved or the user asked to review it. Otherwise, create the already-authorized automation once and retain its ID.
 

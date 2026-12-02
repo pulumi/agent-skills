@@ -11,7 +11,7 @@ Create a saved agent definition. Starting a task or configuring automation is a 
 
 Confirm the target organization and current login with `pulumi whoami -v`. Do not infer the organization from the current stack or repository.
 
-Run `pulumi agent --help` to choose the command path. If it succeeds, read [Agent commands](references/agent-commands.md). If it fails, the installed CLI predates those commands: read [API contract](references/cli-contract.md) and use `pulumi api` for every step. Role and integration discovery use the API contract on both paths.
+Run `pulumi agent` with no arguments to choose the command path. Do not add `--help`: an older CLI then prints the root help and exits 0. If the command exits 0, read [Agent commands](references/agent-commands.md). If it fails with `unknown command`, the installed CLI predates those commands: read [API contract](references/cli-contract.md) and use `pulumi api` for every step. Role and integration discovery use the API contract on both paths.
 
 Check existing agents before choosing a name. If the name is taken, show the existing agent and ask how to proceed.
 
