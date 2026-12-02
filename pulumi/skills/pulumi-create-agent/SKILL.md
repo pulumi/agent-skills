@@ -9,7 +9,9 @@ Create a saved agent definition. Starting a task or configuring automation is a 
 
 ## Discover and resolve
 
-Confirm the target organization and current login with `pulumi whoami -v`. Do not infer the organization from the current stack or repository. Read [CLI contract](references/cli-contract.md) for operation discovery, request fields, and integration selection.
+Confirm the target organization and current login with `pulumi whoami -v`. Do not infer the organization from the current stack or repository.
+
+Run `pulumi agent --help` to choose the command path. If it succeeds, read [Agent commands](references/agent-commands.md). If it fails, the installed CLI predates those commands: read [API contract](references/cli-contract.md) and use `pulumi api` for every step. Role and integration discovery use the API contract on both paths.
 
 Check existing agents before choosing a name. If the name is taken, show the existing agent and ask how to proceed.
 
@@ -42,7 +44,7 @@ Saved instructions:
 
 Keep the instructions within the requested responsibility and resource boundary. For work outside that boundary, tell the agent to report the dependency and request a revised responsibility.
 
-Submit exactly the displayed values using the request-file workflow in [CLI contract](references/cli-contract.md). If creation is already authorized and all choices are resolved, proceed without asking again.
+Submit exactly the displayed values with `pulumi agent new` as described in [Agent commands](references/agent-commands.md), or with the request-file workflow in [API contract](references/cli-contract.md) on an older CLI. If creation is already authorized and all choices are resolved, proceed without asking again.
 
 ## Verify the result
 
@@ -66,4 +68,4 @@ If the user requested a schedule or trigger, continue with [Configure automation
 
 For an explicitly requested first task, read [Requested immediate task](references/additional-outcomes.md). A one-time task does not answer the recurring-automation question.
 
-Load automation details only when needed: [API contract](references/automation-cli-contract.md) for commands, [webhook secrets](references/automation-webhook-secrets.md) before webhook creation, and [recovery](references/automation-recovery.md) after an uncertain or mismatched result.
+Load automation details only when needed: [Automation commands](references/automation-commands.md) for the `pulumi agent automation` commands, [API contract](references/automation-cli-contract.md) for an older CLI and for settings those commands cannot express, [webhook secrets](references/automation-webhook-secrets.md) before webhook creation, and [recovery](references/automation-recovery.md) after an uncertain or mismatched result.
