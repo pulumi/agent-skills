@@ -22,7 +22,7 @@ The `pulumi agent` commands take role and integration IDs but do not list them. 
 | Setting | Flag |
 | --- | --- |
 | Name | Positional `NAME`: lower-case letters, digits, and hyphens, unique in the organization |
-| Display name | `--display-name` |
+| Display name | `--name`: sets `displayName`; the positional `NAME` sets `name` |
 | Purpose | `--purpose` |
 | Saved instructions | `--instructions-file FILE` |
 | Role | `--role ROLE_ID` |
@@ -39,7 +39,7 @@ Write the literal instructions to a file and pass it with `--instructions-file`,
 
 ```sh
 pulumi agent new NAME --org ORG \
-    --display-name 'DISPLAY NAME' --purpose 'PURPOSE' \
+    --name 'DISPLAY NAME' --purpose 'PURPOSE' \
     --instructions-file instructions.md \
     --role ROLE_ID --integration INTEGRATION_ID \
     --approval-mode manual --output json
