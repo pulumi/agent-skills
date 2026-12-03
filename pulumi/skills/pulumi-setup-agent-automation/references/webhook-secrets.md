@@ -6,7 +6,7 @@ Keep signing credentials and response secrets out of chat, command arguments, an
 
 ## Capture the response
 
-Disable shell tracing, set `umask 077`, and create a unique directory with `mktemp -d`. Redirect create stdout to a new file there. Extract only the ID and other nonsecret fields for reporting; transfer the secret directly to the authorized sender configuration without printing the complete response.
+Disable shell tracing, set `umask 077`, and create a unique directory with `mktemp -d`. Redirect create stdout to a new file there. With `pulumi agent automation new --webhook`, pass `--output json` so the redirected file holds `trigger.webhookURL` and `trigger.webhookSecret`; without the redirect the command prints the secret to the terminal. Extract only the ID and other nonsecret fields for reporting; transfer the secret directly to the authorized sender configuration without printing the complete response.
 
 If protected capture or required sender setup is unavailable, keep a draft and explain what is missing before creation.
 
