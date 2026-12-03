@@ -71,7 +71,7 @@ Tell the user before you start if the existing pipeline needs any of these:
 - Windows runners.
 - Policy packs applied by the pipeline itself (target stacks keep their own policy groups).
 - Custom VCS or a forge without a Pulumi integration.
-- `http()` checks against external systems (the service rejects them).
+- `http()` checks against external systems that need more than an `https` URL, a method, headers and a body, or that do not answer within 20 seconds.
 - Self-hosted Pulumi Cloud or a file backend.
 
 ## 4. Cut over
