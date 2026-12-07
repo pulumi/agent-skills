@@ -20,7 +20,7 @@ Skills for converting and importing infrastructure from other tools to Pulumi:
 
 Entry-point and specialized skills for writing and operating Pulumi infrastructure:
 
-- **pulumi-overview**: Entry-point skill across `pulumi do`, IaC projects, and Pulumi Cloud; routes to specialized skills
+- **pulumi-overview**: Entry-point skill across IaC projects and Pulumi Cloud; routes to specialized skills
 - **pulumi-best-practices**: Best practices for writing reliable Pulumi programs
 - **pulumi-component**: Guide for authoring ComponentResource classes
 - **pulumi-automation-api**: Best practices for using Pulumi Automation API
