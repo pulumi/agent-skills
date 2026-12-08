@@ -163,6 +163,10 @@ The test loads every `use_cases.yaml` across the tree and asserts that each quer
 
 An LLM judge reads each `SKILL.md` and checks it against a quality rubric (description clarity and trigger precision, lean body, explains WHY not just what, progressive disclosure). The test fails on HIGH-severity findings and prints all issues (including medium and low) for visibility.
 
+### Overview skill review (`scripts/review_overview.py`)
+
+When a pull request changes a skill, a model follows `.claude/skills/overview-review/SKILL.md` to check what `pulumi-overview` says about that skill: if the pull request updated the overview, whether the update is correct, and if it did not, whether it should have and how. The job posts the review as one pull request comment only when the overview needs attention; a "no change needed" review goes to the job log. The job never fails the pull request, even if the model call fails. It does not run on pull requests from forks. The skill under `.claude/skills/` is for contributors and does not ship in any plugin.
+
 ### Running locally
 
 ```bash
@@ -176,6 +180,9 @@ uv run pytest tests/test_skill_quality.py -v -s
 
 # All tests
 uv run pytest tests/ -v
+
+# Overview skill review of the current branch
+uv run python scripts/review_overview.py
 ```
 
 ## Adding a New Skill

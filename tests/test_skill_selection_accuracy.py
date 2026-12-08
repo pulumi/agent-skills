@@ -117,6 +117,9 @@ def _load_skills() -> dict[str, Skill]:
     skills_root = Path(__file__).parent.parent
     result: dict[str, Skill] = {}
     for skill_file in sorted(skills_root.rglob("SKILL.md")):
+        # Skills under .claude/ are for contributors to this repository and do not ship.
+        if ".claude" in skill_file.relative_to(skills_root).parts:
+            continue
         with skill_file.open(encoding="utf-8-sig") as f:
             post = frontmatter.load(f)
         if "name" not in post.metadata or "description" not in post.metadata:
