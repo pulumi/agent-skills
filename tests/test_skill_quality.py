@@ -47,10 +47,13 @@ _REPORT_TOOL = {
 
 
 def _skills_to_tests() -> list[pytest.param]:
-    """Return (skill_name, skill_content) pytest params for every SKILL.md."""
+    """Return (skill_name, skill_content) pytest params for every published SKILL.md."""
     skills_root = Path(__file__).parent.parent
     cases: list[pytest.param] = []
     for skill_file in sorted(skills_root.rglob("SKILL.md")):
+        # Skills under .claude/ maintain this repo; they are not published.
+        if ".claude" in skill_file.relative_to(skills_root).parts:
+            continue
         skill_name = skill_file.parent.name
         content = skill_file.read_text(encoding="utf-8")
         cases.append(pytest.param(skill_name, content, id=skill_name))
@@ -85,6 +88,8 @@ async def test_skill_quality(skill_name: str, skill_content: str) -> None:
     score: int = result.get("overall_score", 0)
     summary: str = result.get("summary", "")
     issues: list[dict] = result.get("issues", [])
+    if not all(isinstance(i, dict) for i in issues):
+        pytest.fail(f"Judge returned malformed issues: {issues!r}")
 
     high_issues = [i for i in issues if i.get("severity") == "high"]
     medium_issues = [i for i in issues if i.get("severity") == "medium"]
