@@ -15,3 +15,5 @@ queries:
   - "Run upgrade-provider locally with --no-submit so I can review and fix the generated changes before opening a PR"
   - "upgrade-provider exited successfully with No actions needed; is the provider already current?"
   - "upgrade-provider says the patched upstream repository is still on pulumi/patch-checkout; help me preserve the work and finish the upgrade"
+  - "Bump this Pulumi bridged provider repository to the latest upstream Terraform provider release and prepare the PR"
+  - "Upgrade the pulumi-terraform-bridge version in this provider repo and close any superseded bridge PRs"
