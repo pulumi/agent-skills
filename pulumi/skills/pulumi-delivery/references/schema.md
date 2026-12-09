@@ -1,6 +1,6 @@
 # Delivery package reference
 
-The `delivery` package: `@pulumi/delivery` on npm, `pulumi_delivery` on PyPI, `Pulumi.Delivery` on NuGet, `com.pulumi:delivery` on Maven and the Go module `github.com/pulumi/pulumi-delivery/sdk`. Type tokens are `delivery:index:<Name>`. `*` marks a required input. This reference matches SDK 0.2.0 of the public preview; the installed SDK is the final authority.
+The `delivery` package: `@pulumi/delivery` on npm, `pulumi_delivery` on PyPI, `Pulumi.Delivery` on NuGet, `com.pulumi:delivery` on Maven and the Go module `github.com/pulumi/pulumi-delivery/sdk`. Type tokens are `delivery:index:<Name>`. `*` marks a required input. This reference can be ahead of or behind the installed SDK; the installed SDK is the final authority.
 
 ## Stack config
 
@@ -35,7 +35,7 @@ Outputs: `artifacts` (map by name; secret as a whole if one artifact is secret),
 | Input | Type | Notes |
 | --- | --- | --- |
 | `servicePrincipal` | `{ userId }` or `{ teamName }` | The identity that the pipeline runs as. `userId` is the ID or login of a service principal of the organization. `teamName` is a team. Set one, not both. Omit it to let Delivery generate a service principal. Not available on the Free edition. |
-| `runtime` | `WorkflowsRuntime` | Pool that runs the pipeline program. Omit for the hosted pool. |
+| `runner` | `Runner` | Runner pool that runs the pipeline program, by the pool's name. Omit for the organization's default pool. |
 
 Output: `releaseNumber` (unknown during registration and preview). One `Pipeline` per program. It has no `program` input: `delivery:source` in the stack config names the program.
 
@@ -68,7 +68,7 @@ Entry:
 | `timeout` | string | Go duration such as `30m`, in whole seconds from `5m` to `24h`. Default `2h`. |
 | `image` | `{ reference, credentials }` | Container image of the runner. Omit for the Pulumi image. See "Runner settings". |
 | `preRunCommands` | list of string | Bash commands that run before the update or the command. See "Runner settings". |
-| `runtime` | `WorkflowsRuntime` | Pool that runs the update. Omit for the hosted pool. |
+| `runner` | `Runner` | Pool that runs the update. Omit for the hosted pool. |
 
 Output: `outputs` (map of entry name to the stack's outputs; unknown until the group runs).
 
@@ -84,7 +84,7 @@ Output: `outputs` (map of entry name to the stack's outputs; unknown until the g
 | `timeout` | string | Go duration such as `30m`, in whole seconds from `5m` to `24h`. Default `2h`. |
 | `image` | `{ reference, credentials }` | Container image of the runner. Omit for the Pulumi image. See "Runner settings". |
 | `preRunCommands` | list of string | Bash commands that run before the update or the command. See "Runner settings". |
-| `runtime` | `WorkflowsRuntime` | Pool that runs the job. Omit for the hosted pool. |
+| `runner` | `Runner` | Pool that runs the job. Omit for the hosted pool. |
 
 Output: `outputs` (what the command wrote to `$DELIVERY_OUTPUTS`).
 
@@ -92,12 +92,12 @@ Job outputs: write one JSON object, at most 1 MiB, to the file that `DELIVERY_OU
 
 ### Runner settings
 
-A `Job` and each `Stacks` entry accept `image`, `preRunCommands` and `runtime`.
+A `Job` and each `Stacks` entry accept `image`, `preRunCommands` and `runner`.
 
 - `image.reference`* is the image, for example `pulumi/pulumi-nodejs:3.272.0`. Use it to pin the Pulumi CLI or a language version. The image needs `bash`, `curl`, `gzip` and the Pulumi CLI on `PATH`.
 - `image.credentials` is `{ username*, password* }` for a private registry. The password is a secret.
 - `preRunCommands` run in the project directory, after the dependencies are installed and before the Pulumi command or the job's command. Each command is its own step: environment changes (`export`, `cd`) do not carry over to the next command. A pre-run command cannot be a secret.
-- `runtime` is a `WorkflowsRuntime` resource: `new delivery.WorkflowsRuntime("pool", { agentPool: "<pool ID>" })`.
+- `runner` is a `Runner` resource naming one of the organization's workflow runner pools by the pool's name: `new delivery.Runner("pool", { pool: "<pool name>" })`. Omitted, the work runs on the organization's default pool.
 
 ### `Artifact`
 
