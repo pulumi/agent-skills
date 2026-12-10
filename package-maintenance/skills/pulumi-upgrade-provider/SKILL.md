@@ -1,6 +1,16 @@
 ---
 name: pulumi-upgrade-provider
-description: Automate Pulumi provider repo upgrades with the `upgrade-provider` tool. Use when upgrading a pulumi provider repository to a new upstream version, running `upgrade-provider`, and addressing its common failure modes like patch conflicts or missing module mappings.
+description: >
+  Automate Pulumi bridged provider repository upgrades with `upgrade-provider`, review the local
+  result, and submit the upgrade PR. Use when bumping a Pulumi provider repo to a new upstream
+  Terraform provider release or Terraform bridge version, running or retrying `upgrade-provider`,
+  or fixing upgrade blockers such as upstream patch conflicts, interrupted `pulumi/patch-checkout`
+  state, SDKv2-to-Plugin-Framework migrations, missing resource/module mappings in `tfgen`,
+  `go get` / ignored `replace` directive errors (`unknown revision v0.0.0`), duplicate `.NET` SDK
+  files, or `TODO` placeholders in `provider/replacements.json`. Do NOT use for upgrading a
+  provider SDK dependency inside a user's Pulumi IaC program (use skill `provider-upgrade`), or
+  for general Go dependency updates, SDK-only changes, or provider bug fixes unrelated to an
+  upstream or bridge upgrade.
 ---
 
 # Pulumi Upgrade Provider
@@ -20,21 +30,22 @@ git status --short --untracked-files=all | tee "$baseline_file"
 
 Existing changes do not block the upgrade, but the tool stages broadly and may include them in generated commits. If practical, isolate clearly unrelated work in another branch or worktree, move local-only files, or add untracked local artifacts to `.git/info/exclude`. Otherwise proceed and carry this baseline into the final review. Do not add a repository `.gitignore` rule unless the path should be ignored for all contributors.
 
-2. Keep the run log outside the repository so the tool cannot stage it.
+2. Keep the run logs outside the repository so the tool cannot stage them.
 
 ## Run Loop
 
-1. Run from repo root:
+1. Run from repo root, capturing stdout and stderr to separate files outside the repo:
 
 ```bash
 log_file="${TMPDIR:-/tmp}/upgrade-provider-$(basename "$PWD").log"
-upgrade-provider $ORG/$REPO --repo-path . --no-submit > "$log_file" 2> /dev/null
+err_file="${log_file%.log}.err"
+upgrade-provider $ORG/$REPO --repo-path . --no-submit > "$log_file" 2> "$err_file"
 ```
 
-Preserve `--no-submit` on every retry.
+Keeping stderr separate preserves clean stdout for parsing `error: ` lines and the local-completion report while retaining early CLI, flag, or auth diagnostics in `$err_file`. Preserve `--no-submit` on every retry.
 
 2. Wait for completion (can take up to 10 minutes).
-3. Check for errors by scanning the log for lines starting with `error: `:
+3. Check for errors by scanning stdout for lines starting with `error: `; if the command exited non-zero and stdout has no `error: ` lines, inspect `$err_file`:
 
 ```bash
 if command -v rg >/dev/null 2>&1; then
@@ -62,10 +73,20 @@ awk '/^Upgrade completed locally;/{found=1} found' "$log_file"
 
 This includes the proposed PR body and metadata, review commands, and every skipped submission action.
 
-6. If failed, fix using this skill's `references/upgrade-provider-errors.md` (from the skill folder, not the repo), then rerun with `--no-submit`. If upstream migrated from Terraform Plugin SDKv2 to Plugin Framework, use the migration-guide routing in that reference instead of treating the framework change alone as an architectural blocker. For upstream `go get` failures involving ignored `replace` directives or `unknown revision v0.0.0`, rerun with `--target-version` after applying the documented `provider/go.mod` replacements; preserve the original major/non-major intent and add `--major` only for actual major version upgrades.
-7. If a fix requires creating/amending/removing/rebasing patches, use the `upstream-patches` skill for the patch workflow. Interrupted patch workflows must be checked in before rerunning.
+6. If the run fails, choose the matching fix path and then rerun with `--no-submit`:
+   - **Common errors and patch conflicts**: Follow this skill's `references/upgrade-provider-errors.md` (from the skill folder, not the repo).
+   - **SDKv2-to-Plugin-Framework migration**: Follow the migration-guide routing in `references/upgrade-provider-errors.md` instead of treating the framework change alone as an architectural blocker.
+   - **Upstream `go get` failures (ignored `replace` directives or `unknown revision v0.0.0`)**: Apply the documented `provider/go.mod` replacements and rerun with `--target-version`; follow [Release Label and `--major` Flag](#release-label-and---major-flag) before passing `--major`.
+7. If a fix requires creating, amending, removing, or rebasing patches, use skill `upstream-patches`. Check in any interrupted patch workflow before rerunning. During rebases, avoid `git rebase --continue --no-edit` (unsupported in older git versions); run `GIT_EDITOR=true git rebase --continue` (or `GIT_EDITOR=:`) to accept the existing commit message without an editor prompt.
 8. If you fixed a conflict, report exact edits (file paths + concrete changes or preserved intent).
 9. Repeat until the tool prints `No actions needed` or the local-completion report and proposed PR plan. This run must not push or mutate GitHub; a branch or PR from an earlier run may already exist.
+
+## Release Label and `--major` Flag
+
+Provider upgrades follow the upstream version transition, so the release label reflects that version delta rather than an agent's judgment of whether individual changes are breaking (for example, upstream `v0.9.0` to `v0.10.0` remains a minor upgrade even when it includes breaking behavioral changes).
+
+- Never decide, infer, or change the release label; use the exact label emitted by `upgrade-provider` and report any breaking-change concerns to reviewers in the PR body or review summary.
+- Add `--major` only when the target version crosses the current upstream major version; preserve the original major/non-major intent across retries.
 
 ## When to Stop and Report Failure
 
@@ -109,7 +130,7 @@ baseline_file="${TMPDIR:-/tmp}/upgrade-provider-$(basename "$PWD")-baseline.txt"
 
 For every pre-existing path included in the branch, decide whether it belongs in the upgrade PR. Keep intentional paths; move unrelated work to another branch/worktree or remove it from the unpublished upgrade history before pushing. A separate commit on the same branch isolates history but does not remove the path from the PR, and unstaging alone is insufficient after the tool has committed it. Revoke any exposed credential even if the history is rewritten.
 
-2. MUST audit generated doc replacements for unresolved placeholders before publication:
+2. MUST audit generated doc replacements for unresolved placeholders before publication, because `TODO` entries in `provider/replacements.json` render verbatim into published provider documentation:
 
 ```bash
 if [ -f provider/replacements.json ]; then
@@ -146,9 +167,9 @@ List commit SHAs/titles, summarize each intent, and call out behavioral changes 
 
 ## Submit the Reviewed Upgrade
 
-The local-completion report lists the proposed PR metadata and every skipped action. MUST reproduce all applicable actions, not only PR creation:
+The local-completion report lists the proposed PR metadata and every skipped action. MUST reproduce all applicable actions—not only PR creation—because `--no-submit` intentionally skips every GitHub mutation, so omitting labels, reviewers, issue assignments, or superseded PR cleanup leaves the submission incomplete:
 
-1. Preserve the proposed title, body, release label, reviewers, and assignee. Never decide, infer, or change the release label: provider upgrades follow the upstream version transition, so the label represents that version delta rather than the agent's assessment of whether individual changes are breaking. For example, upstream `v0.9.0` to `v0.10.0` remains a minor upgrade even when it contains breaking behavioral changes. Use exactly the label emitted by `upgrade-provider`, report any concern to reviewers without changing the metadata, and never add `--major` unless the upstream target crosses the current upstream major version.
+1. Preserve the proposed title, body, release label, reviewers, and assignee per [Release Label and `--major` Flag](#release-label-and---major-flag).
 2. If fixes unblocked the upgrade, append this section to the proposed body before submission when practical:
 
 ```markdown
@@ -196,19 +217,12 @@ gh api -X PATCH "repos/$repo/pulls/$pr_number" --raw-field body="$(cat /tmp/pr_b
 
 Use REST (`gh api`) instead of `gh pr edit` to avoid GraphQL project-card errors. Keep existing body content; only append.
 
-## Notes
-
-- `git rebase --continue --no-edit` is not supported in older git versions. Use `git rebase --continue` and accept the existing commit message.
-- To avoid the editor prompt during `git rebase --continue`, run it with `GIT_EDITOR=true` (or `GIT_EDITOR=:`).
-
 ## Guardrails
 
-- Never commit, push, or create branches manually during the upgrade-provider run loop.
-- After `--no-submit` succeeds, focused correction commits and manual submission are permitted.
-- Never use `./scripts/upstream.sh init -f` unless intentionally discarding interrupted patch work; it is destructive.
-- Do not leave `upstream` in checkout or an active Git operation before submission.
-- Do not stash changes; use a clean worktree or remove unrelated artifacts instead.
+- **No manual git mutations during the run loop**: Do not commit, push, or create branches until `--no-submit` succeeds, because `upgrade-provider` owns branch and commit state while iterating. Focused correction commits and manual submission are permitted only after `--no-submit` completes.
+- **Avoid `./scripts/upstream.sh init -f`**: Never run it unless intentionally discarding interrupted patch work, because it destructively wipes conflict resolutions, patch commits, and untracked files under `upstream/`.
+- **Do not use `git stash`**: Stashed changes easily leak or collide across automated tool runs; isolate unrelated work in another branch/worktree or remove local-only artifacts instead.
 
 ## References
 
-- Use this skill's `references/upgrade-provider-errors.md` (from the skill folder, not the repo) for interrupted patch state, patch conflict, SDKv2-to-Plugin-Framework migration, ignored upstream replacement, vendored upstream dependency, .NET duplicate file, and new module mapping fixes.
+- [`references/upgrade-provider-errors.md`](references/upgrade-provider-errors.md) (~375 lines, from the skill folder): Concrete recovery procedures indexed by failure mode—interrupted `upstream` Git state, rebase patch conflicts (including docs-only patches), SDKv2-to-Plugin-Framework migration and missing-resource-mapping traps, ignored upstream `replace` directives, stale vendored module graphs, missing resource module mappings, `.NET` nested `Get` suffix collisions, and `tfgen` unresolved ID attribute type errors.
