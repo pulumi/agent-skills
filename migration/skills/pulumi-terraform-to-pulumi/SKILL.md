@@ -23,7 +23,7 @@ Confirm the plan with the user before proceeding.
 Create a new Pulumi project in `${pulumi_dir}` in the chosen language. Edit sources to be empty and not declare any
 resources. Ensure a Pulumi stack exists.
 
-Run `pulumi up` (the `pulumi_up` tool) on the empty project before proceeding. A new stack has no state until its first
+Run `pulumi up` on the empty project before proceeding. A new stack has no state until its first
 update, and the terraform-migrate plugin needs a stack for which `pulumi stack export` succeeds. Skip this only if
 `pulumi stack export` already succeeds.
 
