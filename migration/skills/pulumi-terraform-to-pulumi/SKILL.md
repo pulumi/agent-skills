@@ -23,9 +23,7 @@ Confirm the plan with the user before proceeding.
 Create a new Pulumi project in `${pulumi_dir}` in the chosen language. Edit sources to be empty and not declare any
 resources. Ensure a Pulumi stack exists.
 
-Run `pulumi up` on the empty project before proceeding. A new stack has no state until its first
-update, and the terraform-migrate plugin needs a stack for which `pulumi stack export` succeeds. Skip this only if
-`pulumi stack export` already succeeds.
+Run `pulumi up` on the empty project before proceeding. A new stack has no state until its first update.
 
 If no local `.tfstate` file exists in `${terraform_dir}`, the state may be in a remote backend (S3, Pulumi Cloud, Terraform Cloud, etc.). Pull it before proceeding:
 
@@ -69,9 +67,7 @@ Import the translated state draft (`/tmp/pulumi-state.json`) into the Pulumi sta
 
     pulumi stack import --file /tmp/pulumi-state.json
 
-If the import fails, check that the stack you created above is selected and that `/tmp/pulumi-state.json` is complete,
-and rerun terraform-migrate if it is not. Do not edit the state file by hand to make the import pass, because a wrong
-state makes Pulumi change or delete real resources later. If the import still fails, stop and show the user the error.
+If the import fails, do not edit the state file by hand. Stop and show the user the error.
 
 Translate source code to match both the Terraform source and the translated state. Aim for exact match. You can consult
 the state draft `/tmp/pulumi-state.json` for Pulumi resource types and names to use.
