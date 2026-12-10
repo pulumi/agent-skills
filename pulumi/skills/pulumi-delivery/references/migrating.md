@@ -61,7 +61,7 @@ GitLab CI and Azure Pipelines map the same way: stages to `Stage`, `needs`/`depe
 | Environment variables | `environment` of the `Stacks` entry (secrets stay secret) |
 | `operationContext.oidc` (AWS, Azure, GCP) | An ESC environment with OIDC login, imported in `Pulumi.<stack>.yaml`. Delivery does not read Deployment settings. |
 | "Run as" (a role, a service principal or a team) | `servicePrincipal` of the `Pipeline`. Delivery ignores the "Run as" setting of a target stack. |
-| Agent pool | `runtime` of the `Stacks` entry, `Job` or `Pipeline`: a `WorkflowsRuntime` that names the pool (`schema.md`). Ask the user for the pool. |
+| Runner pool | `runner` of the `Stacks` entry, `Job` or `Pipeline`: a `Runner` that names the pool (`schema.md`). Ask the user for the pool. |
 
 ## 3. Check what does not migrate
 
