@@ -29,7 +29,7 @@ The `pulumi agent` commands take role and integration IDs but do not list them. 
 | MCP integrations | `--integration ID`, repeated per integration, or `--no-integrations` |
 | Approval mode | `--approval-mode` with `manual`, `balanced`, or `auto` |
 
-Set the role, the integration selection, and the approval mode explicitly. Without `--role`, Pulumi Cloud chooses the role, or the agent has none and its tasks run with the caller's permissions. With neither `--integration` nor `--no-integrations`, the agent inherits all organization integrations. Without `--approval-mode`, runs are auto-approved.
+Set the role, the integration selection, and the approval mode explicitly. Without `--role`, Pulumi Cloud gives the agent a read-only role: the organization's Reader role, or a read-only role that it generates. With neither `--integration` nor `--no-integrations`, the agent inherits all organization integrations. Without `--approval-mode`, runs are auto-approved.
 
 Write the literal instructions to a file and pass it with `--instructions-file`, so the shell cannot alter the text.
 
