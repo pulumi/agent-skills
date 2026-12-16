@@ -18,13 +18,13 @@ A request to provision a VPC with subnets and a Kubernetes cluster is project wo
 
 Converting existing infrastructure code from another tool (Terraform, CloudFormation, CDK, ARM, or Bicep) is a separate path: route straight to the migration skills listed in the table at the end.
 
-Before you start, find out what is already in the directory. If you can inspect the filesystem, do so. If you cannot (restricted agent contexts), ask the user whether the directory has an existing Pulumi project. Ask before you run any Pulumi command other than `npx pulumi version` or `npx pulumi whoami`.
+Before you start, find out what is already in the directory. If you can inspect the filesystem, do so. If you cannot (restricted agent contexts), ask the user whether the directory has an existing Pulumi project. Ask before you run any Pulumi command other than `pulumi version` or `pulumi whoami`.
 
 If the directory has a `Pulumi.yaml`, work in that project: add or change resources in its program, and do not create a second project. If it has none, create a project, even for one resource; see Bootstrapping below.
 
 ### First invocation and login
 
-The canonical invocation is `npx pulumi <command>`. It works on any machine with Node.js and network access, and requires no prior Pulumi setup. `npx pulumi` does not use a `pulumi` that is already installed: on first use it downloads its own copy of the CLI, at the version of the npm package. If the user or the project already uses an installed `pulumi`, or the download fails, run `pulumi <command>` directly, and check that `pulumi version` reports v3.273.0 or newer, because the login behavior below depends on it. `npx pulumi version` does not touch Pulumi Cloud, and `npx pulumi whoami` never creates an account, so use them to check the CLI and the login state.
+Run Pulumi commands with the installed CLI, `pulumi <command>`. Check that `pulumi version` reports v3.273.0 or newer, because the login behavior below depends on it. If `pulumi` is not installed or is older, stop and ask the user to install or upgrade it by following https://www.pulumi.com/docs/install/. Do not download or install the CLI yourself. `pulumi version` does not touch Pulumi Cloud, and `pulumi whoami` never creates an account, so use them to check the CLI and the login state.
 
 In an agent context without saved credentials, a command that needs Pulumi Cloud fails with a message that the command requires logging in. Ask the user to run `pulumi login`. Never fall back to `pulumi login --local` or set `PULUMI_CONFIG_PASSPHRASE`; both silently change the user's setup.
 
@@ -47,29 +47,29 @@ Before writing any non-trivial program, use skill `pulumi-best-practices`, which
 The quickest way to start a project is with a template, though you can scaffold one by hand if you prefer. `pulumi new` refuses a directory that is not empty, so in a repository that has other files, create the project in a new, empty subdirectory such as `infra/`. Pass `--yes` to accept the defaults when you cannot answer prompts.
 
 ```bash
-npx pulumi new aws-typescript
-npx pulumi new gcp-go
+pulumi new aws-typescript
+pulumi new gcp-go
 ```
 
-Templates set up the working directory, `Pulumi.yaml`, an initial stack, the language's package manifest, and a starter program. Browse the full catalog with `npx pulumi template list`, or filter by name with `npx pulumi template list --name <filter>`.
+Templates set up the working directory, `Pulumi.yaml`, an initial stack, the language's package manifest, and a starter program. Browse the full catalog with `pulumi template list`, or filter by name with `pulumi template list --name <filter>`.
 
 ### Core lifecycle
 
 The lifecycle commands work the same across languages:
 
 ```bash
-npx pulumi preview      # show what would change
-npx pulumi up           # apply
-npx pulumi refresh      # reconcile state with cloud reality
+pulumi preview      # show what would change
+pulumi up           # apply
+pulumi refresh      # reconcile state with cloud reality
 ```
 
-Always run `preview` before `up`; it shows what will change and costs nothing. To see what a stack manages, run `npx pulumi stack` for its resources and `npx pulumi stack output` for its outputs.
+Always run `preview` before `up`; it shows what will change and costs nothing. To see what a stack manages, run `pulumi stack` for its resources and `pulumi stack output` for its outputs.
 
-In a new clone, git worktree, or CI checkout, run `npx pulumi install` before the first `preview`. It installs the language dependencies and provider plugins the project needs. If the project imports local packages, build them first. A preview that fails with "the Pulumi SDK has not been installed" or "Cannot find module" means this step was skipped, not that the code is wrong. After you change code, compile it before you preview: `npx tsc --noEmit` for TypeScript, `go build ./...` for Go, `dotnet build` for C#.
+In a new clone, git worktree, or CI checkout, run `pulumi install` before the first `preview`. It installs the language dependencies and provider plugins the project needs. If the project imports local packages, build them first. A preview that fails with "the Pulumi SDK has not been installed" or "Cannot find module" means this step was skipped, not that the code is wrong. After you change code, compile it before you preview: `npx tsc --noEmit` for TypeScript, `go build ./...` for Go, `dotnet build` for C#.
 
 Run an untargeted `preview` or `up` by default. Use `--target` only when you need to limit a change, and follow these rules:
 
-- Copy each URN from `npx pulumi stack --show-urns`. Do not build URNs by hand: a child resource's URN includes its parent's type, joined with `$`.
+- Copy each URN from `pulumi stack --show-urns`. Do not build URNs by hand: a child resource's URN includes its parent's type, joined with `$`.
 - Put each URN in single quotes, so the shell does not expand `$`.
 - If the change touches resources outside the list, read what an untargeted `preview` does to them. If it would delete or replace them, ask the user before you add them or use `--target-dependents`.
 - After you change a provider's version or configuration, run one untargeted `up` first. A targeted run fails when a resource outside the target list uses the changed provider.
@@ -83,20 +83,20 @@ When a preview or update fails, use skill `pulumi-debug-failed-operation`.
 A stack is an isolated instance of a project. A common pattern is one stack per environment, named `dev`, `staging`, and `prod`.
 
 ```bash
-npx pulumi stack init dev
-npx pulumi stack select prod
+pulumi stack init dev
+pulumi stack select prod
 
-npx pulumi config set aws:region us-west-2
-npx pulumi config set --secret dbPassword "..."
+pulumi config set aws:region us-west-2
+pulumi config set --secret dbPassword "..."
 ```
 
 Read configuration values from inside the program with the SDK's `Config` object; the exact operation names vary by language, so refer to the per-language examples at https://www.pulumi.com/docs/iac/concepts/config/#code. Use skill `pulumi-best-practices` for `Output<T>` / `apply()` usage and broader secrets hygiene.
 
-When you add a `config.require` call, or a provider that needs config, set the key for every stack of the project in the same change. Check with `npx pulumi config -s <stack>` for each stack. When a program reads another stack's output through a `StackReference`, deploy the stack that exports the output before the stack that reads it. Ask the user before you deploy a stack they did not ask you to deploy.
+When you add a `config.require` call, or a provider that needs config, set the key for every stack of the project in the same change. Check with `pulumi config -s <stack>` for each stack. When a program reads another stack's output through a `StackReference`, deploy the stack that exports the output before the stack that reads it. Ask the user before you deploy a stack they did not ask you to deploy.
 
 A stack only touches resources tracked in its state, so removing a resource from your program causes `pulumi up` to delete it from the cloud. Set `protect: true` on anything you cannot afford to lose. A protected resource then blocks any change that would delete or replace it. When you rename it or move it under a new parent, add an alias so it keeps its identity. To delete it, use skill `pulumi-best-practices`.
 
-To manage a resource that already exists in the cloud, do not declare it as new. From inside the project, run `npx pulumi import` with the resource's full type token, a name, and its cloud id, for example `npx pulumi import aws:s3/bucket:Bucket assets my-data`. Import records the resource in the stack's state and generates its program code; move that code into your program. To adopt several at once, pass them in a bulk `--file`.
+To manage a resource that already exists in the cloud, do not declare it as new. From inside the project, run `pulumi import` with the resource's full type token, a name, and its cloud id, for example `pulumi import aws:s3/bucket:Bucket assets my-data`. Import records the resource in the stack's state and generates its program code; move that code into your program. To adopt several at once, pass them in a bulk `--file`.
 
 For the full IaC reference, see https://www.pulumi.com/docs/iac/.
 
@@ -111,10 +111,10 @@ A project can use Pulumi Cloud for more than state. ESC holds the credentials fo
 An ESC environment composes secrets and configuration from cloud secret managers, OIDC-vended credentials, and other ESC environments into a single resolved bundle that programs and stacks consume.
 
 ```bash
-npx pulumi env init my_org/aws/prod
-npx pulumi env set my_org/aws/prod aws.region us-west-2
-npx pulumi env open my_org/aws/prod
-npx pulumi env run my_org/aws/prod -- aws s3 ls
+pulumi env init my_org/aws/prod
+pulumi env set my_org/aws/prod aws.region us-west-2
+pulumi env open my_org/aws/prod
+pulumi env run my_org/aws/prod -- aws s3 ls
 ```
 
 **Where the provider supports it, vend cloud credentials through OIDC rather than static keys in environment YAML.** OIDC trust policies, IdP registration, and rotation patterns live in `pulumi-esc`; use skill `pulumi-esc` rather than invent ESC YAML by hand.
@@ -126,9 +126,9 @@ npx pulumi env run my_org/aws/prod -- aws s3 ls
 Pulumi Policies runs policy packs against the resource graph at preview and update time. A policy can reject the deployment, require approval, or annotate resources with findings; enforcement happens before any cloud API call.
 
 ```bash
-npx pulumi policy new aws-typescript          # scaffold a pack from a policy template
-npx pulumi policy publish my_org              # the pack name comes from PulumiPolicy.yaml
-npx pulumi policy enable my_org/<pack-name> latest --policy-group production
+pulumi policy new aws-typescript          # scaffold a pack from a policy template
+pulumi policy publish my_org              # the pack name comes from PulumiPolicy.yaml
+pulumi policy enable my_org/<pack-name> latest --policy-group production
 ```
 
 Policies are written in TypeScript or Python, the same languages you use for programs.
@@ -138,7 +138,7 @@ Policies are written in TypeScript or Python, the same languages you use for pro
 Pulumi Deployments runs `pulumi up`, `preview`, and `destroy` in Pulumi-managed infrastructure rather than on the local machine. Use it for CI without maintaining your own runners and for any operation that needs to run server-side.
 
 ```bash
-npx pulumi deployment run update --stack my_org/proj/prod
+pulumi deployment run update --stack my_org/proj/prod
 ```
 
 The target stack must already exist; a wrong `--stack` value can prompt to create a new stack rather than fail.
@@ -149,13 +149,13 @@ Drift detection compares stack state against the cloud and reports anything that
 
 ```bash
 # Ad-hoc local drift check
-npx pulumi refresh --preview-only
+pulumi refresh --preview-only
 
 # Scheduled drift detection (detection only)
-npx pulumi stack schedule new --kind drift --cron "0 0 * * *"
+pulumi stack schedule new --kind drift --cron "0 0 * * *"
 
 # Scheduled secret rotation for an ESC environment
-npx pulumi env schedule new my_org/aws/prod --cron "0 0 1 * *"
+pulumi env schedule new my_org/aws/prod --cron "0 0 1 * *"
 ```
 
 A schedule is standing automation that keeps running after the session ends, so confirm the operation, cadence, and stack with the user before creating one. Two kinds act without a human in the loop: `--kind drift --auto-remediate` runs `pulumi up` on detected drift, and `--kind ttl` destroys the stack at a set time. Default to detection-only unless the user asks for remediation.
@@ -171,9 +171,9 @@ A schedule is standing automation that keeps running after the session ends, so 
 
 ## Reference
 
-When you are uncertain about a CLI flag, command shape, or resource property, look it up rather than guess. `npx pulumi <command> --help` documents every flag and subcommand from the CLI itself. The full reference, provider catalog, and conceptual documentation live at https://www.pulumi.com/docs.
+When you are uncertain about a CLI flag, command shape, or resource property, look it up rather than guess. `pulumi <command> --help` documents every flag and subcommand from the CLI itself. The full reference, provider catalog, and conceptual documentation live at https://www.pulumi.com/docs.
 
-Before you write properties for a resource that is new to this session, run `npx pulumi package info <pkg> --module <mod> --resource <Type>` to list its inputs and outputs with descriptions. Reach for `npx pulumi package get-schema <pkg>` only when you need the nested type definitions that `info` does not expand; for a large provider the schema runs to tens of MB, so do not read it whole.
+Before you write properties for a resource that is new to this session, run `pulumi package info <pkg> --module <mod> --resource <Type>` to list its inputs and outputs with descriptions. Reach for `pulumi package get-schema <pkg>` only when you need the nested type definitions that `info` does not expand; for a large provider the schema runs to tens of MB, so do not read it whole.
 
 ---
 

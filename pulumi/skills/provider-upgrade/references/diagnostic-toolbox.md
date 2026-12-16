@@ -31,27 +31,15 @@ A structured diff of every schema change between provider versions. For large pr
 the diff can contain thousands of changes - always cross-reference with the resource
 types actually present in the stack.
 
-**Install** (if not available):
-
-This example is intentionally lightweight and may drift over time. If the pinned version
-below is stale, use the latest available `schema-tools` release instead of treating the
-example version as authoritative.
-
-```shell
-OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-ARCH=$(uname -m)
-case "$ARCH" in x86_64) ARCH="amd64" ;; aarch64|arm64) ARCH="arm64" ;; esac
-VERSION="v0.7.0"
-curl -fsSL "https://github.com/pulumi/schema-tools/releases/download/${VERSION}/schema-tools-${VERSION}-${OS}-${ARCH}.tar.gz" \
-  -o /tmp/schema-tools.tar.gz
-tar -xzf /tmp/schema-tools.tar.gz -C /tmp/
-chmod +x /tmp/schema-tools
-```
+**Install** (if not available): run `schema-tools version`. If the command is missing, stop and ask
+the user to install `schema-tools` v0.7.0 from
+https://github.com/pulumi/schema-tools/releases/tag/v0.7.0 and to check the archive's
+SHA-256 against the release's `checksums.txt`. Do not download or install it yourself.
 
 **Run and save to a file:**
 
 ```shell
-/tmp/schema-tools compare -p {provider} -o v{current_version} -n v{target_version} --json > /tmp/{provider}-schema-diff.json
+schema-tools compare -p {provider} -o v{current_version} -n v{target_version} --json > /tmp/{provider}-schema-diff.json
 ```
 
 The `-o` and `-n` flags must be full version tags (e.g., `v6.0.0`, `v7.0.0`), not just
