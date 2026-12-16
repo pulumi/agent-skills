@@ -10,7 +10,7 @@ For an authorized pause, use skill `pulumi-setup-agent-automation`. If it is not
 
 ## Create response was lost
 
-Use `ListAgentAutomationsV2` and `GetAgentAutomationV2` to check whether creation succeeded. Follow all relevant pages. Use returned request or resource identifiers where available; a matching name or configuration alone does not establish which request created it.
+Use `pulumi agent automation list` and `pulumi agent automation get`, or `ListAgentAutomationsV2` and `GetAgentAutomationV2` on an older CLI, to check whether creation succeeded. Follow all relevant pages. Use returned request or resource identifiers where available; a matching name or configuration alone does not establish which request created it.
 
 If the outcome remains uncertain, report candidate IDs and states without retrying, adopting, or automatically pausing them. Explain that active candidates may run and ask whether the user wants a specific ID paused. A failed or incomplete read is not proof that nothing was created.
 
